@@ -147,7 +147,8 @@ export default function Template17({ invoice }) {
   const bizName = biz?.businessName || biz?.name || 'Your Business';
   const isQuotation = invoice.invoiceType === 'quotation';
   const docTitle = isQuotation ? 'Quotation' : 'Tax Invoice';
-  const hasHsn = invoice.items?.some(i => i.hsn);
+  const hasHsn = invoice.items?.some(i => i.hsn && i.itemType !== 'Service');
+  const hasSac = invoice.items?.some(i => i.sac || (i.itemType === 'Service' && i.hsn));
   const totalInWords = numberToWords(Math.floor(invoice.total || 0));
 
   const paidAmount = invoice.paidAmount || 0;
@@ -216,7 +217,7 @@ export default function Template17({ invoice }) {
           <View style={s.tHead}>
             <Text style={[s.th, s.colNo]}>#</Text>
             <Text style={[s.th, s.colDesc]}>Item</Text>
-            {hasHsn && <Text style={[s.th, s.colHsn]}>HSN/SAC</Text>}
+            {hasHsn && <Text style={[s.th, s.colHsn]}>HSN</Text>}{hasSac && <Text style={[s.th, s.colHsn]}>SAC</Text>}
             <Text style={[s.th, s.colRate]}>Rate/Item</Text>
             <Text style={[s.th, s.colQty]}>Qty</Text>
             <Text style={[s.th, s.colTax]}>Tax</Text>
@@ -231,7 +232,7 @@ export default function Template17({ invoice }) {
                   <Text style={[s.td, { fontFamily: B }]}>{item.name}</Text>
                   {item.description && <Text style={{ fontSize: 6.8, color: '#777', marginTop: 2 }}>{item.description}</Text>}
                 </View>
-                {hasHsn && <Text style={[s.td, s.colHsn]}>{item.hsn || '—'}</Text>}
+                {hasHsn && <Text style={[s.td, s.colHsn]}>{item.itemType === 'Service' ? '—' : (item.hsn || '—')}</Text>}{hasSac && <Text style={[s.td, s.colHsn]}>{item.sac || (item.itemType === 'Service' ? item.hsn : '') || '—'}</Text>}
                 <Text style={[s.td, s.colRate]}>{fmt(item.price)}</Text>
                 <Text style={[s.td, s.colQty]}>{item.itemType === 'Service' ? '-' : item.quantity}</Text>
                 <Text style={[s.td, s.colTax]}>{rate}%</Text>

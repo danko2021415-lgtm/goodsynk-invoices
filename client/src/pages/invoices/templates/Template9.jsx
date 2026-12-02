@@ -121,7 +121,8 @@ export default function Template9({ invoice }) {
   const showSGST = invoice.sgstTotal > 0;
   const showIGST = invoice.igstTotal > 0;
   const showVAT = invoice.vatTotal > 0;
-  const hasHsn = invoice.items?.some(i => i.hsn);
+  const hasHsn = invoice.items?.some(i => i.hsn && i.itemType !== 'Service');
+  const hasSac = invoice.items?.some(i => i.sac || (i.itemType === 'Service' && i.hsn));
   const hasDiscount = invoice.items?.some(i => i.discount > 0);
   const roundOffDiff = invoice.roundOff ? (invoice.total || 0) - ((invoice.subtotal || 0) - (invoice.discountAmount || 0) + (invoice.taxTotal || 0)) : 0;
   const notesText = Array.isArray(invoice.notes) ? invoice.notes.join('\n') : invoice.notes;
@@ -199,7 +200,7 @@ export default function Template9({ invoice }) {
             <View style={s.tHead}>
               <Text style={[s.th, s.colNo]}>#</Text>
               <Text style={[s.th, s.colDesc]}>Description</Text>
-              {hasHsn && <Text style={[s.th, s.colHsn]}>HSN</Text>}
+              {hasHsn && <Text style={[s.th, s.colHsn]}>HSN</Text>}{hasSac && <Text style={[s.th, s.colHsn]}>SAC</Text>}
               <Text style={[s.th, s.colQty]}>QTY</Text>
               <Text style={[s.th, s.colPrice]}>PRICE</Text>
               {hasDiscount && <Text style={[s.th, s.colDisc]}>DISC</Text>}
@@ -217,7 +218,7 @@ export default function Template9({ invoice }) {
                   <Text style={{ fontFamily: B }}>{item.name}</Text>
                   {item.description && <Text style={{ fontSize: 7.5, color: '#666', marginTop: 3 }}>{item.description}</Text>}
                 </View>
-                {hasHsn && <Text style={[s.td, s.colHsn]}>{item.hsn || '—'}</Text>}
+                {hasHsn && <Text style={[s.td, s.colHsn]}>{item.itemType === 'Service' ? '—' : (item.hsn || '—')}</Text>}{hasSac && <Text style={[s.td, s.colHsn]}>{item.sac || (item.itemType === 'Service' ? item.hsn : '') || '—'}</Text>}
                 <Text style={[s.td, s.colQty]}>{item.itemType === 'Service' ? '-' : `${item.quantity}${item.unit ? ` ${item.unit}` : ''}`}</Text>
                 <Text style={[s.td, s.colPrice]}>{fmt(item.price)}</Text>
                 {hasDiscount && <Text style={[s.td, s.colDisc]}>{item.discount || 0}%</Text>}

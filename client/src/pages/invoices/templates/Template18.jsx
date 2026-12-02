@@ -281,7 +281,7 @@ export default function Template18({ invoice }) {
           <View style={s.tHead}>
             <Text style={[s.th, s.colNo]}>#</Text>
             <Text style={[s.th, s.colItem]}>Item</Text>
-            <Text style={[s.th, s.colHsn]}>HSN/SAC</Text>
+            <Text style={[s.th, s.colHsn]}>HSN</Text><Text style={[s.th, s.colHsn]}>SAC</Text>
             <Text style={[s.th, s.colRate]}>Listed Rate</Text>
             <Text style={[s.th, s.colQty]}>Qty</Text>
             <Text style={[s.th, s.colTaxable]}>Taxable Value</Text>
@@ -303,7 +303,7 @@ export default function Template18({ invoice }) {
                   <Text style={s.tdItemName}>{item.name || item.description}</Text>
                   {item.description && item.name ? <Text style={s.tdItemDesc}>{item.description}</Text> : null}
                 </View>
-                <Text style={[s.td, s.colHsn]}>{item.hsn || '-'}</Text>
+                <Text style={[s.td, s.colHsn]}>{item.itemType === 'Service' ? '-' : (item.hsn || '-')}</Text><Text style={[s.td, s.colHsn]}>{item.sac || (item.itemType === 'Service' ? item.hsn : '') || '-'}</Text>
                 <Text style={[s.td, s.colRate]}>{fmt(rate)}</Text>
                 <Text style={[s.td, s.colQty]}>{qty}</Text>
                 <Text style={[s.td, s.colTaxable]}>{fmt(taxable)}</Text>

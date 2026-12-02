@@ -13,6 +13,7 @@ const lineItemSchema = new mongoose.Schema(
     itemType: { type: String, enum: ['Product', 'Service'], default: 'Product' },
     description: { type: String, default: '' },
     hsn: { type: String, default: '' },
+    sac: { type: String, default: '' },
     quantity: { type: Number, required: true, min: 0, default: 1 },
     unit: { type: String, default: 'pcs' },
     price: { type: Number, required: true, min: 0 },

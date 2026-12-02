@@ -10,7 +10,7 @@ import { getDocumentSettings } from '../../utils/documentSettings';
 import invoiceContactDetails from '../../utils/invoiceContactDetails';
 
 const defaultItem = () => ({
-  productId: null, itemType: 'Product', name: '', description: '', hsn: '', quantity: 1, unit: 'pcs',
+  productId: null, itemType: 'Product', name: '', description: '', hsn: '', sac: '', quantity: 1, unit: 'pcs',
   price: 0, discount: 0, cgstRate: 0, sgstRate: 0, igstRate: 0, vatRate: 0,
 });
 
@@ -179,7 +179,6 @@ export default function InvoiceForm() {
     };
   }, []);
 
-  const [showHsn, setShowHsn] = useState(true);
   const [lineSearchQuery, setLineSearchQuery] = useState('');
   const [lineSearchOpen, setLineSearchOpen] = useState(false);
   const [addItemMenuOpen, setAddItemMenuOpen] = useState(false);
@@ -669,7 +668,7 @@ export default function InvoiceForm() {
           paymentInfo: inv.paymentInfo || '',
           template: inv.template || '',
           templateColors: inv.template ? resolveTemplateColors(loadedTpt, inv.templateColors) : (inv.templateColors || null),
-          items: inv.items?.length ? inv.items : [defaultItem()],
+          items: inv.items?.length ? inv.items.map((item) => item.itemType === 'Service' ? { ...item, sac: item.sac || item.hsn || '', hsn: '' } : { ...item, hsn: item.hsn || '', sac: '' }) : [defaultItem()],
         });
         if (inv.invoiceNumber) {
           setIsCustomNumber(true);
@@ -802,7 +801,7 @@ export default function InvoiceForm() {
     if (!p) return;
     setForm((f) => ({
       ...f, items: f.items.map((item, i) =>
-        i === idx ? { ...item, productId: p._id, itemType: p.isService ? 'Service' : 'Product', name: p.name, description: p.description, price: p.price, unit: p.isService ? 'hr' : (p.unit || 'pcs'), hsn: p.hsn, cgstRate: p.cgstRate, sgstRate: p.sgstRate, igstRate: p.igstRate } : item
+        i === idx ? { ...item, productId: p._id, itemType: p.isService ? 'Service' : 'Product', name: p.name, description: p.description, price: p.price, unit: p.isService ? 'hr' : (p.unit || 'pcs'), hsn: p.isService ? '' : p.hsn, sac: p.isService ? p.hsn : '', cgstRate: p.cgstRate, sgstRate: p.sgstRate, igstRate: p.igstRate } : item
       ),
     }));
   };
@@ -818,7 +817,8 @@ export default function InvoiceForm() {
       description: product.description || '',
       price: product.price || 0,
       unit: product.isService ? 'hr' : (product.unit || 'pcs'),
-      hsn: product.hsn || '',
+      hsn: product.isService ? '' : (product.hsn || ''),
+      sac: product.isService ? (product.hsn || '') : '',
       cgstRate: product.cgstRate || 0,
       sgstRate: product.sgstRate || 0,
       igstRate: product.igstRate || 0,
@@ -1900,9 +1900,6 @@ export default function InvoiceForm() {
         <div className="card-header" style={{ position: 'relative' }}>
           <h2 className="card-title">Line Items</h2>
           <div className="flex gap-2" style={{ position: 'relative' }}>
-            {!showHsn && (
-              <button type="button" className="btn btn-ghost btn-sm" style={{ fontSize: '0.75rem' }} onClick={() => setShowHsn(true)}>+ HSN</button>
-            )}
             <button type="button" className="btn btn-primary btn-sm touch-target" onClick={() => setAddItemMenuOpen((o) => !o)}><Plus size={14} /> Add Item <ChevronDown size={12} /></button>
             {addItemMenuOpen && (
               <div style={{ position: 'absolute', right: 0, top: '100%', zIndex: 40, marginTop: 6, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: 'var(--shadow)', minWidth: 150, overflow: 'hidden' }}>
@@ -2030,7 +2027,7 @@ export default function InvoiceForm() {
                   updateNewItemDiscount(newItemDiscValue, newItemDiscMode, nextPrice, newItemDraft.quantity || 1);
                 }} 
               />
-              <input className="form-control" placeholder={newItemType === 'Service' ? 'SAC' : 'HSN'} value={newItemDraft.hsn} onChange={(e) => setNewItemDraft((d) => ({ ...d, hsn: e.target.value }))} />
+              <input className="form-control" placeholder={newItemType === 'Service' ? 'SAC' : 'HSN'} value={newItemType === 'Service' ? newItemDraft.sac : newItemDraft.hsn} onChange={(e) => setNewItemDraft((d) => ({ ...d, [newItemType === 'Service' ? 'sac' : 'hsn']: e.target.value }))} />
               {isDiscColumnVisible && (
                 <div style={{ display: 'flex', width: '100%', gap: 0 }}>
                   <input
@@ -2087,12 +2084,8 @@ export default function InvoiceForm() {
               <tr>
                 <th style={{ padding: '8px 6px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 600, borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' }}>Name</th>
                 <th style={{ padding: '8px 6px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 600, borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' }}>Description</th>
-                {showHsn && (
-                  <th style={{ padding: '8px 6px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 600, borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' }}>
-                    HSN
-                    <button type="button" onClick={() => setShowHsn(false)} title="Hide HSN column" style={{ marginLeft: 4, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 0, verticalAlign: 'middle', lineHeight: 1 }}>✕</button>
-                  </th>
-                )}
+                <th style={{ padding: '8px 6px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 600, borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' }}>HSN</th>
+                <th style={{ padding: '8px 6px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 600, borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' }}>SAC</th>
                 <th style={{ padding: '8px 6px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 600, borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' }}>Qty</th>
                 <th style={{ padding: '8px 6px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 600, borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' }}>Unit</th>
                 <th style={{ padding: '8px 6px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 600, borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' }}>Price</th>
@@ -2139,7 +2132,10 @@ export default function InvoiceForm() {
                           value={item.itemType || 'Product'} 
                           onChange={(e) => {
                             const val = e.target.value;
+                            const existingCode = val === 'Service' ? (item.sac || item.hsn || '') : (item.hsn || item.sac || '');
                             setItem(idx, 'itemType', val);
+                            setItem(idx, val === 'Service' ? 'sac' : 'hsn', existingCode);
+                            setItem(idx, val === 'Service' ? 'hsn' : 'sac', '');
                             if (val === 'Service') {
                               setItem(idx, 'quantity', 1);
                               setItem(idx, 'unit', '');
@@ -2156,11 +2152,12 @@ export default function InvoiceForm() {
                     <td style={{ padding: '6px 4px' }}>
                       <input className="form-control" style={{ minWidth: '170px', padding: '6px 8px' }} placeholder="Description" value={item.description || ''} onChange={(e) => setItem(idx, 'description', e.target.value)} />
                     </td>
-                    {showHsn && (
-                      <td style={{ padding: '6px 4px' }}>
-                        <input className="form-control" style={{ width: '80px', padding: '6px 8px' }} placeholder="HSN" value={item.hsn} onChange={(e) => setItem(idx, 'hsn', e.target.value)} />
-                      </td>
-                    )}
+                    <td style={{ padding: '6px 4px' }}>
+                      <input className="form-control" style={{ width: '80px', padding: '6px 8px' }} placeholder="HSN" value={item.hsn || ''} disabled={item.itemType === 'Service'} onChange={(e) => setItem(idx, 'hsn', e.target.value)} />
+                    </td>
+                    <td style={{ padding: '6px 4px' }}>
+                      <input className="form-control" style={{ width: '80px', padding: '6px 8px' }} placeholder="SAC" value={item.sac || ''} disabled={item.itemType !== 'Service'} onChange={(e) => setItem(idx, 'sac', e.target.value)} />
+                    </td>
                     <td style={{ padding: '6px 4px' }}>
                       {item.itemType === 'Service' ? (
                         <input className="form-control" style={{ width: '70px', padding: '6px 8px', textAlign: 'center', opacity: 0.6 }} value="-" disabled />

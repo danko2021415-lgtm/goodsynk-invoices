@@ -40,6 +40,11 @@ const lineItemSchema =
         default: '',
       },
 
+      sac: {
+        type: String,
+        default: '',
+      },
+
       quantity: {
         type: Number,
         required: true,

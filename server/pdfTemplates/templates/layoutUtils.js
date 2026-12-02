@@ -116,15 +116,17 @@ export function standardColumns({ invoice, fmt, width, size = 9, mins = {}, pad 
   const showSGST = invoice?.sgstTotal > 0;
   const showIGST = invoice?.igstTotal > 0;
   const showVAT = invoice?.vatTotal > 0;
-  const hasHsn = items.some((i) => i.hsn);
+  const hasHsn = items.some((i) => i.hsn && i.itemType !== 'Service');
+  const hasSac = items.some((i) => i.sac || (i.itemType === 'Service' && i.hsn));
   const hasDiscount = items.some((i) => i.discount > 0);
-  const m = { no: 22, hsn: 50, qty: 46, price: 66, disc: 38, tax: 40, total: 74, ...mins };
+  const m = { no: 22, hsn: 50, sac: 50, qty: 46, price: 66, disc: 38, tax: 40, total: 74, ...mins };
   const taxCols = [showCGST && 'CGST', showSGST && 'SGST', showIGST && 'IGST', showVAT && 'VAT'].filter(Boolean);
   const hp = (t) => [t, `${t}${' '.repeat(Math.ceil(headerPad))}`];
   const specs = [
     { key: 'no', min: m.no, strings: ['#', String(items.length)] },
     { key: 'desc', flex: true },
-    ...(hasHsn ? [{ key: 'hsn', min: m.hsn, strings: ['HSN', ...items.map((i) => String(i.hsn || '—'))], pad: pad + headerPad }] : []),
+    ...(hasHsn ? [{ key: 'hsn', min: m.hsn, strings: ['HSN', ...items.map((i) => String(i.itemType === 'Service' ? '—' : (i.hsn || '—')))], pad: pad + headerPad }] : []),
+    ...(hasSac ? [{ key: 'sac', min: m.sac, strings: ['SAC', ...items.map((i) => String(i.sac || (i.itemType === 'Service' ? i.hsn : '') || '—'))], pad: pad + headerPad }] : []),
     { key: 'qty', min: m.qty, strings: ['Qty', ...items.map(qtyText)], pad: pad + headerPad },
     { key: 'price', min: m.price, strings: ['Price', ...items.map((i) => fmt(i.price))], pad: pad + headerPad },
     ...(hasDiscount ? [{ key: 'disc', min: m.disc, strings: ['Disc%', ...items.map((i) => `${i.discount || 0}%`)], pad: pad + headerPad }] : []),

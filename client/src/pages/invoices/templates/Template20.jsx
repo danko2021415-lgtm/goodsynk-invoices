@@ -252,12 +252,13 @@ export default function Template20({ invoice }) {
   }, 0);
 
   // Determine if ANY item has an HSN/SAC code — if none, hide that column
-  const hasHsn = computedItems.some(i => i.hsn && String(i.hsn).trim() !== '');
+  const hasHsn = computedItems.some(i => i.hsn && i.itemType !== 'Service' && String(i.hsn).trim() !== '');
+  const hasSac = computedItems.some(i => (i.sac || (i.itemType === 'Service' && i.hsn)) && String(i.sac || i.hsn).trim() !== '');
 
   // Group HSN/SAC summary (only if any item has HSN)
   const hsnMap = {};
   computedItems.forEach(i => {
-    const code = (i.hsn && String(i.hsn).trim()) || 'N/A';
+    const code = (i.itemType === 'Service' ? (i.sac || i.hsn) : i.hsn) || 'N/A';
     if (!hsnMap[code]) {
       hsnMap[code] = { hsn: code, taxable: 0, taxPct: i.taxPct, taxAmt: 0, totalTax: 0 };
     }
@@ -485,8 +486,8 @@ export default function Template20({ invoice }) {
           <View style={s.table}>
             <View style={s.tHead}>
               <Text style={[s.th, s.colNo]}>#</Text>
-              <Text style={[s.th, hasHsn ? s.colItem : s.colItemNoHsn]}>Item</Text>
-              {hasHsn ? <Text style={[s.th, s.colHsn]}>HSN/SAC</Text> : null}
+              <Text style={[s.th, (hasHsn || hasSac) ? s.colItem : s.colItemNoHsn]}>Item</Text>
+              {hasHsn ? <Text style={[s.th, s.colHsn]}>HSN</Text> : null}{hasSac ? <Text style={[s.th, s.colHsn]}>SAC</Text> : null}
               <Text style={[s.th, s.colRate]}>Rated Item</Text>
               <Text style={[s.th, s.colQty]}>Qty</Text>
               <Text style={[s.th, s.colTaxable]}>Taxable Value</Text>
@@ -497,13 +498,13 @@ export default function Template20({ invoice }) {
             {computedItems.map((item, idx) => (
               <View key={idx} style={s.tRow} wrap={false}>
                 <Text style={[s.td, s.colNo]}>{idx + 1}</Text>
-                <View style={hasHsn ? s.colItem : s.colItemNoHsn}>
+                <View style={(hasHsn || hasSac) ? s.colItem : s.colItemNoHsn}>
                   <Text style={s.tdItemName}>{item.name || item.description}</Text>
                   {item.description && item.name ? (
                     <Text style={s.tdItemDesc}>{item.description}</Text>
                   ) : null}
                 </View>
-                {hasHsn ? <Text style={[s.td, s.colHsn]}>{item.hsn || '-'}</Text> : null}
+                {hasHsn ? <Text style={[s.td, s.colHsn]}>{item.itemType === 'Service' ? '-' : (item.hsn || '-')}</Text> : null}{hasSac ? <Text style={[s.td, s.colHsn]}>{item.sac || (item.itemType === 'Service' ? item.hsn : '') || '-'}</Text> : null}
                 <Text style={[s.td, s.colRate]}>{fmt(item.rate)}</Text>
                 <Text style={[s.td, s.colQty]}>{item.qty}</Text>
                 <Text style={[s.td, s.colTaxable]}>{fmt(item.taxable)}</Text>

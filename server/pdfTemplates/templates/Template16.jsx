@@ -155,7 +155,8 @@ export default function Template16({ invoice }) {
   const isQuotation = invoice.invoiceType === 'quotation';
   const docTitle = isQuotation ? 'QUOTATION' : 'TAX INVOICE';
 
-  const hasHsn = invoice.items?.some(i => i.hsn);
+  const hasHsn = invoice.items?.some(i => i.hsn && i.itemType !== 'Service');
+  const hasSac = invoice.items?.some(i => i.sac || (i.itemType === 'Service' && i.hsn));
   const totalInWords = numberToWords(Math.floor(invoice.total || 0));
   const totalQty = invoice.items?.reduce((acc, i) => acc + (Number(i.quantity) || 0), 0) || 0;
 
@@ -231,7 +232,7 @@ export default function Template16({ invoice }) {
             <View style={s.tHead}>
               <Text style={[s.th, s.colNo]}>#</Text>
               <Text style={[s.th, s.colDesc]}>Item</Text>
-              {hasHsn && <Text style={[s.th, s.colHsn]}>HSN/SAC</Text>}
+              {hasHsn && <Text style={[s.th, s.colHsn]}>HSN</Text>}{hasSac && <Text style={[s.th, s.colHsn]}>SAC</Text>}
               <Text style={[s.th, s.colRate]}>Rate/Item</Text>
               <Text style={[s.th, s.colQty]}>Qty</Text>
               <Text style={[s.th, s.colTaxable]}>Taxable Value</Text>
@@ -249,7 +250,7 @@ export default function Template16({ invoice }) {
                     <Text style={[s.td, { fontFamily: B }]}>{item.name}</Text>
                     {item.description && <Text style={{ fontSize: 6.5, color: '#666', marginTop: 1 }}>{item.description}</Text>}
                   </View>
-                  {hasHsn && <Text style={[s.td, s.colHsn]}>{item.hsn || '—'}</Text>}
+                  {hasHsn && <Text style={[s.td, s.colHsn]}>{item.itemType === 'Service' ? '—' : (item.hsn || '—')}</Text>}{hasSac && <Text style={[s.td, s.colHsn]}>{item.sac || (item.itemType === 'Service' ? item.hsn : '') || '—'}</Text>}
                   <Text style={[s.td, s.colRate]}>{fmt(item.price)}</Text>
                   <Text style={[s.td, s.colQty]}>{item.itemType === 'Service' ? '-' : item.quantity}</Text>
                   <Text style={[s.td, s.colTaxable]}>{fmt(taxable)}</Text>

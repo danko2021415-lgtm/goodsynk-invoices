@@ -43,7 +43,8 @@ export default function Template6({ invoice }) {
   const showIGST = invoice.igstTotal > 0;
   const showVAT = invoice.vatTotal > 0;
   const hasTax = showCGST || showSGST || showIGST || showVAT;
-  const hasHsn = invoice.items?.some(i => i.hsn);
+  const hasHsn = invoice.items?.some(i => i.hsn && i.itemType !== 'Service');
+  const hasSac = invoice.items?.some(i => i.sac || (i.itemType === 'Service' && i.hsn));
   const hasDiscount = invoice.items?.some(i => i.discount > 0);
 
   // ---- Dynamic layout (sized from the real data) ----
@@ -285,7 +286,7 @@ export default function Template6({ invoice }) {
           <View style={s.tHead} wrap={false}>
             <Text style={[s.th, s.colNo]}>#</Text>
             <Text style={[s.th, s.colDesc]}>Description</Text>
-            {hasHsn && <Text style={[s.th, s.colHsn]}>HSN</Text>}
+            {hasHsn && <Text style={[s.th, s.colHsn]}>HSN</Text>}{hasSac && <Text style={[s.th, s.colHsn]}>SAC</Text>}
             <Text style={[s.th, s.colQty]}>Qty</Text>
             <Text style={[s.th, s.colPrice]}>Price</Text>
             {hasDiscount && <Text style={[s.th, s.colDisc]}>Disc%</Text>}
@@ -302,7 +303,7 @@ export default function Template6({ invoice }) {
                 <Text style={[s.td, { fontFamily: B, textAlign: 'left' }]}>{item.name}</Text>
                 {item.description && <Text style={{ fontSize: 7.5, color: '#555', marginTop: 2, textAlign: 'left' }}>{item.description}</Text>}
               </View>
-              {hasHsn && <Text style={[s.td, s.colHsn]}>{item.hsn || '—'}</Text>}
+              {hasHsn && <Text style={[s.td, s.colHsn]}>{item.itemType === 'Service' ? '—' : (item.hsn || '—')}</Text>}{hasSac && <Text style={[s.td, s.colHsn]}>{item.sac || (item.itemType === 'Service' ? item.hsn : '') || '—'}</Text>}
               <Text style={[s.td, s.colQty]}>{qtyText(item)}</Text>
               <Text style={[s.td, s.colPrice]}>{fmt(item.price)}</Text>
               {hasDiscount && <Text style={[s.td, s.colDisc]}>{item.discount || 0}%</Text>}

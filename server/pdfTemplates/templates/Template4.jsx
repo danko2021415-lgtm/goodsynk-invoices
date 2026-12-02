@@ -124,7 +124,8 @@ export default function Template4({ invoice }) {
   const showSGST = invoice.sgstTotal > 0;
   const showIGST = invoice.igstTotal > 0;
   const showVAT = invoice.vatTotal > 0;
-  const hasHsn = invoice.items?.some(i => i.hsn);
+  const hasHsn = invoice.items?.some(i => i.hsn && i.itemType !== 'Service');
+  const hasSac = invoice.items?.some(i => i.sac || (i.itemType === 'Service' && i.hsn));
   const hasDiscount = invoice.items?.some(i => i.discount > 0);
 
   return (
@@ -203,7 +204,7 @@ export default function Template4({ invoice }) {
           <View style={s.tHeadRow}>
             <Text style={[s.th, s.colNo]}>#</Text>
             <Text style={[s.th, s.colDesc, { paddingLeft: 10 }]}>Description</Text>
-            {hasHsn && <Text style={[s.th, s.colHsn]}>HSN</Text>}
+            {hasHsn && <Text style={[s.th, s.colHsn]}>HSN</Text>}{hasSac && <Text style={[s.th, s.colHsn]}>SAC</Text>}
             <Text style={[s.th, s.colQty]}>Qty</Text>
             <Text style={[s.th, s.colPrice]}>Price</Text>
             {hasDiscount && <Text style={[s.th, s.colDisc]}>Disc%</Text>}
@@ -220,7 +221,7 @@ export default function Template4({ invoice }) {
                 <Text style={[s.td, { fontFamily: M }]}>{item.name}</Text>
                 {item.description && <Text style={{ fontSize: 8, color: '#666', marginTop: 2 }}>{item.description}</Text>}
               </View>
-              {hasHsn && <Text style={[s.td, s.colHsn]}>{item.hsn || '—'}</Text>}
+              {hasHsn && <Text style={[s.td, s.colHsn]}>{item.itemType === 'Service' ? '—' : (item.hsn || '—')}</Text>}{hasSac && <Text style={[s.td, s.colHsn]}>{item.sac || (item.itemType === 'Service' ? item.hsn : '') || '—'}</Text>}
               <Text style={[s.td, s.colQty]}>{item.itemType === 'Service' ? '-' : `${item.quantity}${item.unit ? ` ${item.unit}` : ''}`}</Text>
               <Text style={[s.td, s.colPrice]}>{fmt(item.price)}</Text>
               {hasDiscount && <Text style={[s.td, s.colDisc]}>{item.discount || 0}%</Text>}

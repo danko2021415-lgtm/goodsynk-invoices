@@ -418,7 +418,7 @@ export default function Template19({ invoice }) {
                   <View style={s.tdDesc}>
                     <Text style={s.itemName}>{item.name || ''}</Text>
                     {item.description ? <Text style={s.itemDesc}>{item.description}</Text> : null}
-                    {item.hsn ? <Text style={s.itemDesc}>HSN/SAC: {item.hsn}</Text> : null}
+                    {(item.hsn && item.itemType !== 'Service') ? <Text style={s.itemDesc}>HSN: {item.hsn}</Text> : null}{(item.sac || (item.itemType === 'Service' && item.hsn)) ? <Text style={s.itemDesc}>SAC: {item.sac || item.hsn}</Text> : null}
                   </View>
                   <Text style={s.tdAmount}>{fmt(baseAmount)}</Text>
                 </View>
