@@ -24,12 +24,16 @@ export default function ProductForm() {
     sgstRate: '',
     igstRate: '',
     hsn: '',
+    sac: '',
     isService: formType === 'service',
   });
 
   useEffect(() => {
     if (isEdit) {
-      productAPI.getById(id).then((r) => setForm(r.data.product)).catch(() => { toast.error('Product not found'); navigate('/products'); });
+      productAPI.getById(id).then((r) => {
+        const product = r.data.product;
+        setForm({ ...product, hsn: product.isService ? '' : (product.hsn || ''), sac: product.sac || (product.isService ? (product.hsn || '') : '') });
+      }).catch(() => { toast.error('Product not found'); navigate('/products'); });
     }
   }, [id]);
 
@@ -40,8 +44,9 @@ export default function ProductForm() {
     if (!form.name) return toast.error('Product name is required');
     setSaving(true);
     try {
-      if (isEdit) { await productAPI.update(id, form); toast.success('Product updated'); }
-      else { await productAPI.create(form); toast.success('Product added'); }
+      const payload = { ...form, hsn: form.isService ? '' : (form.hsn || ''), sac: form.isService ? (form.sac || '') : '' };
+      if (isEdit) { await productAPI.update(id, payload); toast.success('Product updated'); }
+      else { await productAPI.create(payload); toast.success('Product added'); }
       navigate('/products');
     } catch (err) { toast.error(err.response?.data?.message || 'Failed to save product'); }
     finally { setSaving(false); }
@@ -345,13 +350,23 @@ export default function ProductForm() {
           </div>
 
           <div className="form-group">
-            <label className="form-label">
-              {form.isService ? 'SAC Code' : 'HSN Code'}
-            </label>
+            <label className="form-label">HSN Code</label>
             <input
               className="form-control"
-              value={form.hsn}
+              value={form.hsn || ''}
+              disabled={form.isService}
+              placeholder={form.isService ? 'Used for products' : 'Enter HSN code'}
               onChange={(e) => setField('hsn', e.target.value)}
+            />
+          </div>
+          <div className="form-group">
+            <label className="form-label">SAC Code</label>
+            <input
+              className="form-control"
+              value={form.sac || ''}
+              disabled={!form.isService}
+              placeholder={form.isService ? 'Enter SAC code' : 'Used for services'}
+              onChange={(e) => setField('sac', e.target.value)}
             />
           </div>
         </div>

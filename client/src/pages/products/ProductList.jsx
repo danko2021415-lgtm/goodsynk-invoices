@@ -480,7 +480,8 @@ export default function ProductList() {
                     <th>CGST%</th>
                     <th>SGST%</th>
                     <th>IGST%</th>
-                    <th>HSN/SAC</th>
+                    <th>HSN</th>
+                    <th>SAC</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
@@ -500,7 +501,8 @@ export default function ProductList() {
                       <td>{p.cgstRate || 0}%</td>
                       <td>{p.sgstRate || 0}%</td>
                       <td>{p.igstRate || 0}%</td>
-                      <td className="text-muted">{p.hsn || '—'}</td>
+                      <td className="text-muted">{p.hsn || (p.isService ? '—' : '—')}</td>
+                      <td className="text-muted">{p.sac || (p.isService ? (p.hsn || '—') : '—')}</td>
                       <td>
                         <div className="flex gap-2">
                           <button
@@ -558,10 +560,12 @@ export default function ProductList() {
                       <span className="mobile-card-meta-value">{p.igstRate || 0}%</span>
                     </div>
                     <div className="mobile-card-meta-item">
-                      <span className="mobile-card-meta-label">
-                        {p.isService ? 'SAC' : 'HSN'}
-                      </span>
+                      <span className="mobile-card-meta-label">HSN</span>
                       <span className="mobile-card-meta-value">{p.hsn || '—'}</span>
+                    </div>
+                    <div className="mobile-card-meta-item">
+                      <span className="mobile-card-meta-label">SAC</span>
+                      <span className="mobile-card-meta-value">{p.sac || (p.isService ? (p.hsn || '—') : '—')}</span>
                     </div>
                   </div>
 

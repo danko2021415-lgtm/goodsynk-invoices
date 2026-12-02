@@ -47,7 +47,11 @@ const productSchema = new mongoose.Schema(
     igstRate: { type: Number, default: 0 },  // Integrated GST %
     hsn: {
       type: String,
-      default: '', // HSN/SAC code
+      default: '',
+    },
+    sac: {
+      type: String,
+      default: '',
     },
     isService: {
       type: Boolean,

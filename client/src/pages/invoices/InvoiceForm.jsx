@@ -801,7 +801,7 @@ export default function InvoiceForm() {
     if (!p) return;
     setForm((f) => ({
       ...f, items: f.items.map((item, i) =>
-        i === idx ? { ...item, productId: p._id, itemType: p.isService ? 'Service' : 'Product', name: p.name, description: p.description, price: p.price, unit: p.isService ? 'hr' : (p.unit || 'pcs'), hsn: p.isService ? '' : p.hsn, sac: p.isService ? p.hsn : '', cgstRate: p.cgstRate, sgstRate: p.sgstRate, igstRate: p.igstRate } : item
+        i === idx ? { ...item, productId: p._id, itemType: p.isService ? 'Service' : 'Product', name: p.name, description: p.description, price: p.price, unit: p.isService ? 'hr' : (p.unit || 'pcs'), hsn: p.isService ? '' : (p.hsn || ''), sac: p.isService ? (p.sac || p.hsn || '') : '', cgstRate: p.cgstRate, sgstRate: p.sgstRate, igstRate: p.igstRate } : item
       ),
     }));
   };
@@ -818,7 +818,7 @@ export default function InvoiceForm() {
       price: product.price || 0,
       unit: product.isService ? 'hr' : (product.unit || 'pcs'),
       hsn: product.isService ? '' : (product.hsn || ''),
-      sac: product.isService ? (product.hsn || '') : '',
+      sac: product.isService ? (product.sac || product.hsn || '') : '',
       cgstRate: product.cgstRate || 0,
       sgstRate: product.sgstRate || 0,
       igstRate: product.igstRate || 0,
@@ -1097,7 +1097,7 @@ export default function InvoiceForm() {
       return (
         p.name?.toLowerCase().includes(q) ||
         p.description?.toLowerCase().includes(q) ||
-        p.hsn?.toLowerCase().includes(q)
+        (p.hsn || p.sac)?.toLowerCase().includes(q)
       );
     })
     : products;
@@ -1978,7 +1978,7 @@ export default function InvoiceForm() {
                       color: 'var(--text-secondary)',
                     }}
                   >
-                    {[p.description, p.hsn, fmt(p.price)].filter(Boolean).join(' · ')}
+                    {[p.description, p.isService ? (p.sac || p.hsn) : p.hsn, fmt(p.price)].filter(Boolean).join(' · ')}
                   </div>
                 </button>
               ))}
@@ -2027,7 +2027,22 @@ export default function InvoiceForm() {
                   updateNewItemDiscount(newItemDiscValue, newItemDiscMode, nextPrice, newItemDraft.quantity || 1);
                 }} 
               />
-              <input className="form-control" placeholder={newItemType === 'Service' ? 'SAC' : 'HSN'} value={newItemType === 'Service' ? newItemDraft.sac : newItemDraft.hsn} onChange={(e) => setNewItemDraft((d) => ({ ...d, [newItemType === 'Service' ? 'sac' : 'hsn']: e.target.value }))} />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, width: '100%' }}>
+                <input
+                  className="form-control"
+                  placeholder="HSN"
+                  value={newItemDraft.hsn || ''}
+                  disabled={newItemType === 'Service'}
+                  onChange={(e) => setNewItemDraft((d) => ({ ...d, hsn: e.target.value }))}
+                />
+                <input
+                  className="form-control"
+                  placeholder="SAC"
+                  value={newItemDraft.sac || ''}
+                  disabled={newItemType !== 'Service'}
+                  onChange={(e) => setNewItemDraft((d) => ({ ...d, sac: e.target.value }))}
+                />
+              </div>
               {isDiscColumnVisible && (
                 <div style={{ display: 'flex', width: '100%', gap: 0 }}>
                   <input

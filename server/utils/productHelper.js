@@ -35,7 +35,8 @@ const upsertProductsFromItems = async (userId, items) => {
           : item.isService !== undefined
             ? Boolean(item.isService)
             : (legacyCode.toUpperCase().startsWith('SAC') || (legacyCode.length === 6 && !isNaN(legacyCode)));
-    const hsn = String(isService ? (item.sac || legacyCode) : legacyCode);
+    const hsn = String(isService ? '' : legacyCode);
+    const sac = String(isService ? (item.sac || legacyCode) : '');
 
     // Escape regex characters to prevent query crashes
     const escapedName = productName.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
@@ -51,6 +52,7 @@ const upsertProductsFromItems = async (userId, items) => {
           sgstRate,
           igstRate,
           hsn,
+          sac,
           description,
           isService,
         },
